@@ -167,6 +167,27 @@ tested condition. USB externally is closed; **the MICOM UART is the path**.
 A £5 multimeter beep test on the adapter would close the final caveat, and
 a multimeter is required for the UART pad-hunt anyway (Phase 1).
 
+### v1.5 field tests (2026-10-26, Reforged team's RL78 disassembly)
+
+Reforged v1.5 disassembled `M17111305_DV_USB_Mode.hex` (Renesas RL78 MICOM):
+retail (MP/PV) boards read a board-rev resistor (ANI2) and default USB to
+internal Wi-Fi; the disassembly also documents a mic-mute-button mux toggle
+(P2.7) and a 10 ms ID-pin sense (ANI5, micro-USB pin 4; floating = internal,
+grounded = external). Note: that hex is the DV *service* firmware shipped in
+the LG app — retail MICOM firmware may differ (see results below).
+
+| Test (their methods) | Result on this unit |
+|---|---|
+| Method 1: mic-mute press after boot, cable attached, monitor running | **NEGATIVE** — Wi-Fi stayed connected through the press (the mux never switched; the internal hub feeds Wi-Fi, so a switch would have dropped the speaker off the network). Mic-mute only muted the mic. Consistent with the button toggle being DV-firmware-only. |
+| Method 2: `connect-wifi-adb.sh <speaker-ip>` | 8008 open, **5555 refused** → locked consumer `user` build, adbd disabled in init (matches our own full port scans of setup AP and LAN, which never saw 5555). |
+| Method 3 attempt 1: OTG adapter (ID unverified) + USB-A-to-A data cable into laptop, hot-insert into running speaker | **NEGATIVE** — no USB events in 34+ min of monitoring; Wi-Fi never dropped. Bundled unknowns: adapter ID wiring unverified (multimeter pending), plug seating vs the 3–4 mm recess (untrimmed), and possibly no ID sense in retail firmware at all. |
+
+**The definitive elimination**: a pigtail-built cable with ID soldered to
+GND by construction, slim plug trimmed to seat the recess — if Wi-Fi still
+stays up with that inserted, retail firmware has NO external USB trigger
+(no button, no ID sense), and the MICOM UART is confirmed as the only path
+for retail units. Report either way to the Reforged issue thread.
+
 Note: when interpreting "seeing the dongle on the network" — a hub-powered
 dongle links to the router on its own; a new wired client in the router's
 list is NOT evidence of USB adoption by the speaker. Only the speaker's own
