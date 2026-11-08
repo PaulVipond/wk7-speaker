@@ -15,3 +15,6 @@ scripts/linux/local.sh
 scripts/all/local.py
 __pycache__/
 *.pyc
+# Local working copies of Google proprietary code (APK + jadx output) -
+# never commit or publish
+ghome-analysis/
